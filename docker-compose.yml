@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: seekguard-api
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - SECRET_KEY=${SECRET_KEY}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - API_KEY=${API_KEY}
+      - MONGO_URI=${MONGO_URI}
+    depends_on:
+      - mongo
+    networks:
+      - seekguard-network
+    volumes:
+      - ./api/app:/app/app
+      - ./api/run.py:/app/run.py
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    container_name: seekguard-dashboard
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+    networks:
+      - seekguard-network
+  ids:
+    build:
+      context: ./ids
+      dockerfile: Dockerfile
+    container_name: seekguard-ids
+    restart: always
+    privileged: true
+    network_mode: host
+    environment:
+      - API_URL=http://localhost:5000/api
+      - API_KEY=${API_KEY}
+      - INTERFACE=${IDS_INTERFACE:-eth0}
+      - INTERFACE_LAN=eth1
+      - PACKET_THRESHOLD=${PACKET_THRESHOLD:-20}
+      - TIME_WINDOW=${TIME_WINDOW:-10}
+      - AUTO_BLOCK=${AUTO_BLOCK:-true}
+    volumes:
+      - ./ids/logs:/app/logs
+    depends_on:
+      - api
+  mongo:
+    image: mongo:6.0
+    container_name: seekguard-mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER:-admin}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD:-seekguard2026}
+      - MONGO_INITDB_DATABASE=seekguard
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - seekguard-network
+
+networks:
+  seekguard-network:
+    driver: bridge
+
+volumes:
+  mongo_data:

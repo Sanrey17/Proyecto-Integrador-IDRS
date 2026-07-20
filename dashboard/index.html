@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SeekGuard - Security Dashboard</title>
+    <style>
+        /* ============================================================
+           ESTILOS PRINCIPALES
+           ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ============================================================
+           HEADER
+           ============================================================ */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 20px 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo h1 {
+            color: white;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 12px;
+        }
+
+        .auth-status {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            color: white;
+        }
+
+        .auth-status #userInfo {
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+
+        /* ============================================================
+           BOTONES
+           ============================================================ */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #667eea;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c53030;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: #ed8936;
+            color: white;
+        }
+        .btn-warning:hover {
+            background: #dd6b20;
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        /* ============================================================
+           TABS
+           ============================================================ */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: #666;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .tab:hover:not(.active) {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        /* ============================================================
+           PANELES
+           ============================================================ */
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .panel h2 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ============================================================
+           FORMULARIOS
+           ============================================================ */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        /* ============================================================
+           TARJETAS DE ESTADÍSTICAS
+           ============================================================ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* ============================================================
+           TABLAS
+           ============================================================ */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th,
+        td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        /* ============================================================
+           BADGES
+           ============================================================ */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-critical {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        .badge-high {
+            background: #feebc8;
+            color: #c05621;
+        }
+        .badge-medium {
+            background: #fefcbf;
+            color: #975a16;
+        }
+        .badge-low {
+            background: #c6f6d5;
+            color: #276749;
+        }
+        .badge-malicious {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        .badge-suspicious {
+            background: #feebc8;
+            color: #c05621;
+        }
+        .badge-normal {
+            background: #c6f6d5;
+            color: #276749;
+        }
+
+        /* ============================================================
+           MODAL
+           ============================================================ */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            font-size: 20px;
+        }
+
+        .close {
+            cursor: pointer;
+            font-size: 28px;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        /* ============================================================
+           MENSAJES
+           ============================================================ */
+        #message {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+            font-weight: 500;
+        }
+
+        #message.success {
+            background: #c6f6d5;
+            color: #22543d;
+            display: block;
+            border-left: 4px solid #48bb78;
+        }
+
+        #message.error {
+            background: #fed7d7;
+            color: #742a2a;
+            display: block;
+            border-left: 4px solid #e53e3e;
+        }
+
+        /* ============================================================
+           LOGIN
+           ============================================================ */
+        .login-form {
+            max-width: 400px;
+            margin: 50px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .login-form h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        .login-form .form-group input {
+            padding: 12px 15px;
+            font-size: 15px;
+        }
+
+        .login-form .btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .auth-status {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .tabs {
+                justify-content: center;
+            }
+
+            .tab {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .login-form {
+                margin: 20px auto;
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card h3 {
+                font-size: 24px;
+            }
+        }
+
+        /* ============================================================
+           LOADING
+           ============================================================ */
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #667eea;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- ============================================================
+        HEADER
+        ============================================================ -->
+        <header class="header">
+            <div class="logo">
+                <h1>🛡️ SeekGuard</h1>
+                <p>Sistema de Detección y Prevención de Intrusiones</p>
+            </div>
+            <div class="auth-status" id="authStatus">
+                <span id="userInfo">No autenticado</span>
+                <button class="btn btn-primary" id="loginBtn" onclick="showLoginModal()">Iniciar Sesión</button>
+                <button class="btn btn-danger" id="logoutBtn" style="display:none" onclick="logout()">Cerrar Sesión</button>
+            </div>
+        </header>
+
+        <!-- ============================================================
+        TABS
+        ============================================================ -->
+        <div class="tabs" id="tabs" style="display:none">
+            <div class="tab active" data-tab="dashboard">📊 Dashboard</div>
+            <div class="tab" data-tab="alerts">🚨 Alertas</div>
+            <div class="tab" data-tab="traffic">🌐 Tráfico</div>
+            <div class="tab" data-tab="incidents">📋 Incidentes</div>
+            <div class="tab" data-tab="blocked">🚫 IPs Bloqueadas</div>
+        </div>
+
+        <!-- ============================================================
+        MENSAJE
+        ============================================================ -->
+        <div id="message" class="message"></div>
+
+        <!-- ============================================================
+        PANEL: DASHBOARD
+        ============================================================ -->
+        <div class="panel active" id="dashboardPanel">
+            <h2>📊 Dashboard</h2>
+
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <h3 id="alertCount">0</h3>
+                    <p>Alertas</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="trafficCount">0</h3>
+                    <p>Registros de Tráfico</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="incidentCount">0</h3>
+                    <p>Incidentes</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="blockedCount">0</h3>
+                    <p>IPs Bloqueadas</p>
+                </div>
+            </div>
+
+            <div style="background:#f7fafc;padding:20px;border-radius:12px;margin-top:10px;">
+                <h3 style="margin-bottom:15px;color:#333;">➕ Crear Nueva Alerta</h3>
+                <div class="form-row">
+                    <input type="text" id="newAlertTitle" placeholder="Título de la alerta">
+                    <select id="newAlertSeverity">
+                        <option value="low">🟢 Baja</option>
+                        <option value="medium">🟡 Media</option>
+                        <option value="high">🟠 Alta</option>
+                        <option value="critical">🔴 Crítica</option>
+                    </select>
+                    <input type="text" id="newAlertSource" placeholder="Origen (ej: snort)">
+                    <input type="text" id="newAlertSourceIp" placeholder="IP Origen">
+                </div>
+                <button class="btn btn-primary" onclick="createAlert()" style="margin-top:10px;">Crear Alerta</button>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PANEL: ALERTAS
+        ============================================================ -->
+        <div class="panel" id="alertsPanel">
+            <h2>🚨 Gestión de Alertas</h2>
+
+            <div class="form-row">
+                <select id="alertSeverityFilter">
+                    <option value="">Todas las severidades</option>
+                    <option value="low">🟢 Baja</option>
+                    <option value="medium">🟡 Media</option>
+                    <option value="high">🟠 Alta</option>
+                    <option value="critical">🔴 Crítica</option>
+                </select>
+                <select id="alertStatusFilter">
+                    <option value="">Todos los estados</option>
+                    <option value="new">Nueva</option>
+                    <option value="reviewed">Revisada</option>
+                    <option value="resolved">Resuelta</option>
+                    <option value="false_positive">Falso Positivo</option>
+                </select>
+                <button class="btn btn-primary" onclick="loadAlerts()">🔍 Filtrar</button>
+                <button class="btn btn-success" onclick="loadAlerts()">🔄 Refrescar</button>
+            </div>
+
+            <div class="table-container" id="alertsTable">
+                <div class="loading">Cargando alertas...</div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PANEL: TRÁFICO
+        ============================================================ -->
+        <div class="panel" id="trafficPanel">
+            <h2>🌐 Gestión de Tráfico</h2>
+
+            <div class="form-row">
+                <input type="text" id="trafficProtocolFilter" placeholder="Filtrar por protocolo (TCP, UDP, etc.)">
+                <button class="btn btn-primary" onclick="loadTraffic()">🔍 Filtrar</button>
+                <button class="btn btn-success" onclick="loadTraffic()">🔄 Refrescar</button>
+            </div>
+
+            <div class="table-container" id="trafficTable">
+                <div class="loading">Cargando tráfico...</div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PANEL: INCIDENTES
+        ============================================================ -->
+        <div class="panel" id="incidentsPanel">
+            <h2>📋 Gestión de Incidentes</h2>
+
+            <div class="form-row">
+                <select id="incidentStatusFilter">
+                    <option value="">Todos los estados</option>
+                    <option value="open">📂 Abierto</option>
+                    <option value="investigating">🔍 Investigando</option>
+                    <option value="resolved">✅ Resuelto</option>
+                    <option value="closed">🔒 Cerrado</option>
+                </select>
+                <select id="incidentPriorityFilter">
+                    <option value="">Todas las prioridades</option>
+                    <option value="low">🟢 Baja</option>
+                    <option value="medium">🟡 Media</option>
+                    <option value="high">🟠 Alta</option>
+                    <option value="critical">🔴 Crítica</option>
+                </select>
+                <button class="btn btn-primary" onclick="loadIncidents()">🔍 Filtrar</button>
+                <button class="btn btn-success" onclick="showCreateIncidentModal()">➕ Nuevo Incidente</button>
+            </div>
+
+            <div class="table-container" id="incidentsTable">
+                <div class="loading">Cargando incidentes...</div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PANEL: IPs BLOQUEADAS
+        ============================================================ -->
+        <div class="panel" id="blockedPanel">
+            <h2>🚫 IPs Bloqueadas</h2>
+
+            <div class="form-row">
+                <input type="text" id="blockIpInput" placeholder="IP a bloquear (ej: 192.168.1.100)">
+                <input type="text" id="blockReasonInput" placeholder="Motivo del bloqueo">
+                <button class="btn btn-primary" onclick="blockIp()">🚫 Bloquear IP</button>
+            </div>
+
+            <div class="table-container" id="blockedTable">
+                <div class="loading">Cargando IPs bloqueadas...</div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        MODAL: LOGIN
+        ============================================================ -->
+        <div id="loginModal" class="modal">
+            <div class="modal-content login-form">
+                <div class="modal-header">
+                    <h2>🔐 Iniciar Sesión</h2>
+                    <span class="close" onclick="closeLoginModal()">&times;</span>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" placeholder="admin@seekguard.local">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="loginPassword" placeholder="admin123" onkeypress="if(event.key==='Enter') login()">
+                </div>
+                <button class="btn btn-primary" onclick="login()">Ingresar</button>
+                <p style="text-align:center;margin-top:15px;font-size:13px;color:#999;">
+                    <strong>Usuario:</strong> admin@seekguard.local<br>
+                    <strong>Contraseña:</strong> admin123
+                </p>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        MODAL: CREAR INCIDENTE
+        ============================================================ -->
+        <div id="incidentModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>📋 Crear Incidente</h2>
+                    <span class="close" onclick="closeIncidentModal()">&times;</span>
+                </div>
+                <div class="form-group">
+                    <label>Título *</label>
+                    <input type="text" id="incidentTitle" placeholder="Ej: Ataque de fuerza bruta detectado">
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <textarea id="incidentDescription" rows="3" placeholder="Describe el incidente..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Prioridad</label>
+                        <select id="incidentPriority">
+                            <option value="low">🟢 Baja</option>
+                            <option value="medium">🟡 Media</option>
+                            <option value="high">🟠 Alta</option>
+                            <option value="critical">🔴 Crítica</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        <select id="incidentCategory">
+                            <option value="intrusion">Intrusión</option>
+                            <option value="malware">Malware</option>
+                            <option value="dos">DoS/DDoS</option>
+                            <option value="brute_force">Fuerza Bruta</option>
+                            <option value="other">Otro</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Activos Afectados (separados por coma)</label>
+                    <input type="text" id="incidentAssets" placeholder="server-01, 10.0.0.1, firewall">
+                </div>
+                <button class="btn btn-primary" onclick="createIncident()" style="width:100%">📋 Crear Incidente</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script>
+        // ============================================================
+        // VARIABLES GLOBALES
+        // ============================================================
+        let token = localStorage.getItem('seekguard_token');
+        let currentUser = null;
+
+        try {
+            const userData = localStorage.getItem('seekguard_user');
+            if (userData) {
+                currentUser = JSON.parse(userData);
+            }
+        } catch (e) {
+            currentUser = null;
+        }
+
+        // API_BASE: Usar proxy de Nginx (recomendado) o URL directa
+        const API_BASE = '/api';
+        // Si necesitas URL directa, descomenta y ajusta:
+        // const API_BASE = 'http://localhost:5000/api';
+
+        // ============================================================
+        // HEADERS DE AUTENTICACIÓN
+        // ============================================================
+        function getHeaders() {
+            const headers = {
+                'Content-Type': 'application/json'
+            };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            return headers;
+        }
+
+        // ============================================================
+        // MENSAJES
+        // ============================================================
+        function showMessage(text, type = 'success') {
+            const msgDiv = document.getElementById('message');
+            msgDiv.textContent = text;
+            msgDiv.className = `message ${type}`;
+            msgDiv.style.display = 'block';
+
+            setTimeout(() => {
+                msgDiv.style.display = 'none';
+                msgDiv.className = 'message';
+            }, 4000);
+        }
+
+        // ============================================================
+        // AUTENTICACIÓN
+        // ============================================================
+        async function login() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showMessage('Por favor ingresa email y contraseña', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    token = data.access_token;
+                    currentUser = data.user;
+                    localStorage.setItem('seekguard_token', token);
+                    localStorage.setItem('seekguard_user', JSON.stringify(currentUser));
+                    closeLoginModal();
+                    updateUIForAuth();
+                    loadDashboard();
+                    showMessage(`✅ Bienvenido ${currentUser.name || currentUser.email}`);
+                } else {
+                    showMessage(data.error || '❌ Credenciales inválidas', 'error');
+                }
+            } catch (error) {
+                showMessage('❌ Error de conexión con la API', 'error');
+            }
+        }
+
+        function logout() {
+            token = null;
+            currentUser = null;
+            localStorage.removeItem('seekguard_token');
+            localStorage.removeItem('seekguard_user');
+            updateUIForAuth();
+            showMessage('👋 Sesión cerrada');
+        }
+
+        function showLoginModal() {
+            document.getElementById('loginModal').style.display = 'flex';
+            document.getElementById('loginEmail').focus();
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').style.display = 'none';
+        }
+
+        function closeIncidentModal() {
+            document.getElementById('incidentModal').style.display = 'none';
+        }
+
+        function showCreateIncidentModal() {
+            if (!token) {
+                showMessage('⚠️ Debes iniciar sesión primero', 'error');
+                return;
+            }
+            document.getElementById('incidentModal').style.display = 'flex';
+        }
+
+        function updateUIForAuth() {
+            const userInfo = document.getElementById('userInfo');
+            const loginBtn = document.getElementById('loginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const tabs = document.getElementById('tabs');
+
+            if (token && currentUser) {
+                userInfo.textContent = `👤 ${currentUser.email} (${currentUser.role || 'admin'})`;
+                loginBtn.style.display = 'none';
+                logoutBtn.style.display = 'inline-block';
+                tabs.style.display = 'flex';
+            } else {
+                userInfo.textContent = '🔓 No autenticado';
+                loginBtn.style.display = 'inline-block';
+                logoutBtn.style.display = 'none';
+                tabs.style.display = 'none';
+
+                // Ocultar paneles y mostrar solo dashboard
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                document.getElementById('dashboardPanel').classList.add('active');
+                // Desmarcar tabs
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelector('.tab[data-tab="dashboard"]')?.classList.add('active');
+            }
+        }
+
+        // ============================================================
+        // TABS
+        // ============================================================
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.dataset.tab;
+
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                document.getElementById(`${tabName}Panel`).classList.add('active');
+
+                // Cargar datos según tab
+                switch (tabName) {
+                    case 'alerts':
+                        loadAlerts();
+                        break;
+                    case 'traffic':
+                        loadTraffic();
+                        break;
+                    case 'incidents':
+                        loadIncidents();
+                        break;
+                    case 'blocked':
+                        loadBlockedIPs();
+                        break;
+                    case 'dashboard':
+                        loadDashboard();
+                        break;
+                }
+            });
+        });
+
+        // ============================================================
+        // DASHBOARD
+        // ============================================================
+        async function loadDashboard() {
+            if (!token) return;
+
+            try {
+                const [alerts, traffic, incidents, blocked] = await Promise.all([
+                    fetch(`${API_BASE}/alerts`, { headers: getHeaders() }).then(r => r.json()),
+                    fetch(`${API_BASE}/traffic`, { headers: getHeaders() }).then(r => r.json()),
+                    fetch(`${API_BASE}/incidents`, { headers: getHeaders() }).then(r => r.json()),
+                    fetch(`${API_BASE}/block-ip/list`, { headers: getHeaders() }).then(r => r.json())
+                ]);
+
+                document.getElementById('alertCount').textContent = alerts.total || 0;
+                document.getElementById('trafficCount').textContent = traffic.total || 0;
+                document.getElementById('incidentCount').textContent = incidents.total || 0;
+                document.getElementById('blockedCount').textContent = blocked.total || 0;
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+
+        // ============================================================
+        // ALERTAS
+        // ============================================================
+        async function loadAlerts() {
+            if (!token) return;
+
+            const severity = document.getElementById('alertSeverityFilter').value;
+            const status = document.getElementById('alertStatusFilter').value;
+            let url = `${API_BASE}/alerts`;
+            const params = [];
+            if (severity) params.push(`severity=${severity}`);
+            if (status) params.push(`status=${status}`);
+            if (params.length) url += `?${params.join('&')}`;
+
+            try {
+                const response = await fetch(url, { headers: getHeaders() });
+                const data = await response.json();
+                renderAlertsTable(data.alerts || []);
+            } catch (error) {
+                showMessage('❌ Error cargando alertas', 'error');
+            }
+        }
+
+        function renderAlertsTable(alerts) {
+            const container = document.getElementById('alertsTable');
+
+            if (!alerts || alerts.length === 0) {
+                container.innerHTML = '<div style="text-align:center;padding:30px;color:#999;">📭 No hay alertas registradas</div>';
+                return;
+            }
+
+            const getSeverityBadge = (s) => {
+                const map = {
+                    critical: 'badge-critical',
+                    high: 'badge-high',
+                    medium: 'badge-medium',
+                    low: 'badge-low'
+                };
+                return map[s] || 'badge-medium';
+            };
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Título</th>
+                            <th>Severidad</th>
+                            <th>Estado</th>
+                            <th>IP Origen</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${alerts.map(a => `
+                            <tr>
+                                <td><code style="font-size:11px;background:#f0f0f0;padding:2px 6px;border-radius:4px;">${a.id?.substring(0,8) || 'N/A'}</code></td>
+                                <td>${a.title || 'Sin título'}</td>
+                                <td><span class="badge ${getSeverityBadge(a.severity)}">${a.severity || 'N/A'}</span></td>
+                                <td>${a.status || 'new'}</td>
+                                <td>${a.source_ip || '-'}</td>
+                                <td>${a.created_at ? new Date(a.created_at).toLocaleDateString() : '-'}</td>
+                                <td>
+                                    <button class="btn btn-warning btn-sm" onclick="updateAlertStatus('${a.id}', 'reviewed')">📋 Revisar</button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteAlert('${a.id}')">🗑️</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function createAlert() {
+            if (!token) {
+                showMessage('⚠️ Debes iniciar sesión', 'error');
+                return;
+            }
+
+            const title = document.getElementById('newAlertTitle').value.trim();
+            if (!title) {
+                showMessage('⚠️ El título es requerido', 'error');
+                return;
+            }
+
+            const alertData = {
+                title: title,
+                severity: document.getElementById('newAlertSeverity').value,
+                source: document.getElementById('newAlertSource').value.trim() || 'manual',
+                source_ip: document.getElementById('newAlertSourceIp').value.trim()
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/alerts`, {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify(alertData)
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('✅ Alerta creada correctamente');
+                    document.getElementById('newAlertTitle').value = '';
+                    document.getElementById('newAlertSource').value = '';
+                    document.getElementById('newAlertSourceIp').value = '';
+                    loadAlerts();
+                    loadDashboard();
+                } else {
+                    showMessage(data.error || '❌ Error creando alerta', 'error');
+                }
+            } catch (error) {
+                showMessage('❌ Error de conexión', 'error');
+            }
+        }
+
+        async function updateAlertStatus(alertId, status) {
+            if (!confirm('¿Cambiar el estado de esta alerta?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/alerts/${alertId}`, {
+                    method: 'PUT',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ status })
+                });
+                if (response.ok) {
+                    showMessage('✅ Alerta actualizada');
+                    loadAlerts();
+                    loadDashboard();
+                } else {
+                    showMessage('❌ Error actualizando alerta', 'error');
+                }
+            } catch (error) {
+                showMessage('❌ Error de conexión', 'error');
+            }
+        }
+
+        async function deleteAlert(alertId) {
+            if (!confirm('⚠️ ¿Eliminar esta alerta permanentemente?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/alerts/${alertId}`, {
+                    method: 'DELETE',
+                    headers: getHeaders()
+                });
+                if (response.ok) {
+                    showMessage('✅ Alerta eliminada');
+                    loadAlerts();
+                    loadDashboard();
+                } else {
+                    showMessage('❌ Error eliminando alerta', 'error');
+                }
+            } catch (error) {
+                showMessage('❌ Error de conexión', 'error');
+            }
+        }
+
+        // ============================================================
+        // TRÁFICO
+        // ============================================================
+        async function loadTraffic() {
+            if (!token) return;
+
+            const protocol = document.getElementById('trafficProtocolFilter').value.trim();
+            let url = `${API_BASE}/traffic`;
+            if (protocol) url += `?protocol=${encodeURIComponent(protocol)}`;
+
+            try {
+                const response = await fetch(url, { headers: getHeaders() });
+                const data = await response.json();
+                renderTrafficTable(data.records || []);
+            } catch (error) {
+                showMessage('❌ Error cargando tráfico', 'error');
+            }
+        }
+
+        function renderTrafficTable(records) {
+            const container = document.getElementById('trafficTable');
+
+            if (!records || records.length === 0) {
+                container.innerHTML = '<div style="text-align:center;padding:30px;color:#999;">📭 No hay registros de tráfico</div>';
+                return;
+            }
+
+            const getClassBadge = (c) => {
+                const map = {
+                    malicious: 'badge-malicious',
+                    suspicious: 'badge-suspicious',
+                    normal: 'badge-normal'
+                };
+                return map[c] || 'badge-normal';
+            };
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>IP Origen</th>
+                            <th>IP Destino</th>
+                            <th>Protocolo</th>
+                            <th>Clasificación</th>
+                            <th>Bytes</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${records.map(r => `
+                            <tr>
+                                <td><code style="font-size:11px;background:#f0f0f0;padding:2px 6px;border-radius:4px;">${r.id?.substring(0,8) || 'N/A'}</code></td>
+                                <td>${r.source_ip || '-'}</td>
+                                <td>${r.destination_ip || '-'}</td>
+                                <td>${r.protocol || 'N/A'}</td>
+                                <td><span class="badge ${getClassBadge(r.classification)}">${r.classification || 'normal'}</span></td>
+                                <td>${r.bytes_transferred || 0}</td>
+                                <td>${r.created_at ? new Date(r.created_at).toLocaleDateString() : '-'}</td>
+                                <td>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteTraffic('${r.id}')">🗑️</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function deleteTraffic(recordId) {
+            if (!confirm('⚠️ ¿Eliminar este registro de tráfico?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/traffic/${recordId}`, {
+                    method: 'DELETE',
+                    headers: getHeaders()
+                });
+                if (response.ok) {
+                    showMessage('✅ Registro eliminado');
+                    loadTraffic();
+                    loadDashboard();
+                } else {
+                    showMessage('❌ Error eliminando registro', 'error');
+                }
+            } catch (error) {
+                showMessage('❌ Error de conexión', 'error');
+            }
+        }
+
+        // ============================================================
+        // INCIDENTES
+        // ============================================================
+        async function loadIncidents() {
+            if (!token) return;
+
+            const status = document.getElementById('incidentStatusFilter').value;
+            const priority = document.getElementById('incidentPriorityFilter').value;
+            let url = `${API_BASE}/incidents`;
+            const params = [];
+            if (status) params.push(`status=${status}`);
+            if (priority) params.push(`priority=${priority}`);
+            if (params.length) url += `?${params.join('&')}`;
+
+            try {
+                const response = await fetch(url, { headers: getHeaders() });
+                const data = await response.json();
+                renderIncidentsTable(data.incidents || []);
+            } catch (error) {
+                showMessage('❌ Error cargando incidentes', 'error');
+            }
+        }
+
+        function renderIncidentsTable(incidents) {
+            const container = document.getElementById('incidentsTable');
+
+            if (!incidents || incidents.length === 0) {
+                container.innerHTML = '<div style="text-align:center;padding:30px;color:#999;">📭 No hay incidentes registrados</div>';
+                return;
+            }
+
+            const getPriorityBadge = (p) => {
+                const map = {
+                    critical: 'badge-critical',
+                    high: 'badge-high',
+                    medium: 'badge-medium',
+                    low: 'badge-low'
+                };
+                return map[p] || 'badge-medium';
+            };
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Título</th>
+                            <th>Prioridad</th>
+                            <th>Estado</th>
+                            <th>Categoría</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${incidents.map(i => `
+                            <tr>
+                                <td><code style="font-size:11px;background:#f0f0f0;padding:2px 6px;border-radius:4px;">${i.id?.substring(0,8) || 'N/A'}</code></td>
+                                <td>${i.title || 'Sin título'}</td>
+                                <td><span class="badge ${getPriorityBadge(i.priority)}">${i.priority || 'medium'}</span></td>
+                                <td>${i.status || 'open'}</td>
+                                <td>${i.category || 'other'}</td>
+                                <td>${i.created_at ? new Date(i.created_at).toLocaleDateString() : '-'}</td>
+                                <td>
+                                    <button class="btn btn-warning btn-sm" onclick="updateIncidentStatus('${i.id}', 'investigating')">🔍 Investigar</button>
+                                    <button class="btn btn-success btn-sm" onclick="updateIncidentStatus('${i.id}', 'resolved')">✅ Resolver</button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteIncident('${i.id}')">🗑️</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function createIncident() {
+            if (!token) {
+                showMessage('⚠️ Debes iniciar sesión', 'error');
+                return;
+            }
+
+            const title = document.getElementById('incidentTitle').value.trim();
+            if (!title) {
+                showMessage('⚠️ El título es requerido', 'error');
+                return;
+            }
+
+            const assetsStr = document.getElementById('incidentAssets').value.trim();
+            const affected_assets = assetsStr ? assetsStr.split(',').map(s => s.trim()).filter(s => s) : [];
+
+            const incidentData = {
+                title: title,
+                description: document.getElementById('incidentDescription').value.trim(),
+                priority: document.getElementById('incidentPriority').value,
+                category: document.getElementById('incidentCategory').value,
+                affected_assets: affected_assets
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/incidents`, {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify(incidentData)
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('✅ Incidente creado');
+                    closeIncidentModal();
+                    document.getElementById('incidentTitle').value = '';
+                    document.getElementById('incidentDescription').value = '';
+                    document.getElementById('incidentAssets').value = '';
+                    loadIncidents();
+                    loadDashboard();
+                } else {
+                    showMessage(data.error || '❌ Error creando incidente', 'error');
+                }
+            } catch (error) {
+                showMessage('❌ Error de conexión', 'error');
+            }
+        }
+
+        async function updateIncidentStatus(incidentId, status) {
+            if (!confirm(`¿Cambiar el estado del incidente a "${status}"?`)) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/incidents/${incidentId}`, {
+                    method: 'PUT',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ status })
+                });
+                if (response.ok) {
+                    showMessage('✅ Incidente actualizado');
+                    loadIncidents();
+                    loadDashboard();
+                } else {
+                    showMessage('❌ Error actualizando incidente', 'error');
+                }
+            } catch (error) {
+                showMessage('❌ Error de conexión', 'error');
+            }
+        }
+
+        async function deleteIncident(incidentId) {
+            if (!confirm('⚠️ ¿Eliminar este incidente permanentemente?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/incidents/${incidentId}`, {
+                    method: 'DELETE',
+                    headers: getHeaders()
+                });
+                if (response.ok) {
+                    showMessage('✅ Incidente eliminado');
+                    loadIncidents();
+                    loadDashboard();
+                } else {
+                    showMessage('❌ Error eliminando incidente', 'error');
+                }
+            } catch (error) {
+                showMessage('❌ Error de conexión', 'error');
+            }
+        }
+
+        // ============================================================
+        // IPs BLOQUEADAS
+        // ============================================================
+        async function loadBlockedIPs() {
+            if (!token) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/block-ip/list`, { headers: getHeaders() });
+                const data = await response.json();
+                renderBlockedTable(data.blocked_ips || []);
+            } catch (error) {
+                showMessage('❌ Error cargando IPs bloqueadas', 'error');
+            }
+        }
+
+        function renderBlockedTable(ips) {
+            const container = document.getElementById('blockedTable');
+
+            if (!ips || ips.length === 0) {
+                container.innerHTML = '<div style="text-align:center;padding:30px;color:#999;">🚫 No hay IPs bloqueadas</div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>IP</th>
+                            <th>Motivo</th>
+                            <th>Bloqueado por</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${ips.map(ip => `
+                            <tr>
+                                <td><code>${ip.ip || 'N/A'}</code></td>
+                                <td>${ip.reason || 'No especificado'}</td>
+                                <td>${ip.blocked_by || 'system'}</td>
+                                <td>${ip.created_at ? new Date(ip.created_at).toLocaleDateString() : '-'}</td>
+                                <td>
+                                    <button class="btn btn-success btn-sm" onclick="unblockIp('${ip.ip}')">🔓 Desbloquear</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function blockIp() {
+            if (!token) {
+                showMessage('⚠️ Debes iniciar sesión', 'error');
+                return;
+            }
+
+            const ip = document.getElementById('blockIpInput').value.trim();
+            if (!ip) {
+                showMessage('⚠️ Ingresa una IP', 'error');
+                return;
+            }
+
+            const reason = document.getElementById('blockReasonInput').value.trim() || 'Bloqueo manual desde dashboard';
+
+            try {
+                const response = await fetch(`${API_BASE}/block-ip`, {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({
+                        ip: ip,
+                        reason: reason,
+                        blocked_by: currentUser?.email || 'dashboard'
+                    })
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage(`✅ IP ${ip} bloqueada correctamente`);
+                    document.getElementById('blockIpInput').value = '';
+                    document.getElementById('blockReasonInput').value = '';
+                    loadBlockedIPs();
+                    loadDashboard();
+                } else {
+                    showMessage(data.error || '❌ Error bloqueando IP', 'error');
+                }
+            } catch (error) {
+                showMessage('❌ Error de conexión', 'error');
+            }
+        }
+
+        async function unblockIp(ip) {
+            if (!confirm(`¿Desbloquear la IP ${ip}?`)) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/block-ip`, {
+                    method: 'DELETE',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ ip: ip })
+                });
+                if (response.ok) {
+                    showMessage(`✅ IP ${ip} desbloqueada`);
+                    loadBlockedIPs();
+                    loadDashboard();
+                } else {
+                    showMessage('❌ Error desbloqueando IP', 'error');
+                }
+            } catch (error) {
+                showMessage('❌ Error de conexión', 'error');
+            }
+        }
+
+        // ============================================================
+        // CIERRE DE MODALES (click fuera)
+        // ============================================================
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+
+        // ============================================================
+        // INICIALIZACIÓN
+        // ============================================================
+        if (token && currentUser) {
+            updateUIForAuth();
+            loadDashboard();
+            loadAlerts();
+        } else {
+            updateUIForAuth();
+        }
+
+        console.log('🛡️ SeekGuard Dashboard loaded');
+        console.log(`🔐 Autenticado: ${!!token}`);
+        console.log(`👤 Usuario: ${currentUser?.email || 'N/A'}`);
+    </script>
+
+</body>
+</html>
